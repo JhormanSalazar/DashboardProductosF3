@@ -436,7 +436,9 @@
     <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
     <script src="js/sb-admin-2.min.js"></script>
     <script type="module" src="js/listado-pedidos.js"></script>
-    <script>
+    <script type="module">
+        import { getUser } from './js/listado-pro.js';
+
 let pedidoActual = null;
 
 // Función para mostrar el modal con información del pedido
@@ -536,6 +538,7 @@ function imprimirPedido() {
 
 // Agregar event listeners a los botones de ver
 document.addEventListener('DOMContentLoaded', function() {
+    getUser(); // Llamar a la función para obtener el usuario
     const botonesVer = document.querySelectorAll('.btn-view');
     botonesVer.forEach(boton => {
         boton.addEventListener('click', function() {
@@ -544,6 +547,56 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+let clearDataTablePedidos = () => {
+    let rowTable = document.querySelectorAll("#table-pedidos > tbody > tr");
+    rowTable.forEach((row) => {
+        row.remove();
+    });
+};
+
+let searchPedidoTable = () => {
+    let pedidos = [];
+    let pedidosSave = JSON.parse(localStorage.getItem("datosPedidos"));
+    if (pedidosSave && Array.isArray(pedidosSave)) {
+        pedidos = pedidosSave;
+    } else {
+        console.error("Los datos de pedidos no están disponibles o tienen un formato incorrecto.");
+        return;
+    }
+
+    let textSearch = document.querySelector("#search-input").value.toLowerCase();
+    clearDataTablePedidos();
+    let i = 1; // Iniciar el índice en 1 para que coincida con la numeración de la tabla
+    for (let pedido of pedidos) {
+        if (pedido.cliente_nombre && pedido.cliente_nombre.toLowerCase().includes(textSearch)) {
+            let row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${i++}</td>
+                <td>${pedido.cliente_nombre}</td>
+                <td><span class="badge badge-${getBadgeColor(pedido.metodo_pago)}">${pedido.metodo_pago}</span></td>
+                <td>$${pedido.descuento.toLocaleString()}</td>
+                <td>$${pedido.aumento.toLocaleString()}</td>
+                <td>${new Date(pedido.fecha).toLocaleDateString()}</td>
+                <td><span class="badge badge-${pedido.estado === 'Completado' ? 'success' : 'primary'}">${pedido.estado}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-warning btn-edit" data-id="${pedido.id}">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger btn-delete" data-id="${pedido.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="btn btn-sm btn-info btn-view" data-id="${pedido.id}">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            `;
+            document.querySelector("#table-pedidos > tbody").appendChild(row);
+        }
+    }
+};
+
+document.querySelector("#search-input").addEventListener("keyup", searchPedidoTable);
 </script>
 </body>
 

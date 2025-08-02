@@ -404,11 +404,37 @@
     <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
     <script src="js/sb-admin-2.min.js"></script>
-    <script type="module" src="js/listado-clientes.js"></script>
-    <script>
+    <script type="module">
+        import { getUser } from './js/listado-pro.js';
 let clienteActual = null;
 
-// Función para mostrar el modal con información del cliente
+
+const getTableData = async () => {
+    let url = "http://localhost/backend-apicrud/index.php?url=clientes";
+    try {
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (!response.ok) {
+            throw new Error(`Error al obtener los datos de los clientes: ${response.statusText}`);
+        }
+        const data = await response.json();
+        console.log("Datos obtenidos de la API:", data);
+        if (data && Array.isArray(data)) {
+            localStorage.setItem("datosClientes", JSON.stringify(data));
+        } else {
+            console.error("Los datos obtenidos no son válidos o no son un arreglo:", data);
+        }
+        return data;
+    } catch (error) {
+        console.error("Error al realizar la solicitud a la API:", error);
+    }
+}
+
+// Función para mostrar el modal with información del cliente
 function verCliente(id) {
     // Aquí harías la llamada a la API para obtener los datos del cliente
     // Por ahora usamos datos de ejemplo
@@ -461,6 +487,8 @@ function editarCliente() {
 
 // Agregar event listeners a los botones de ver
 document.addEventListener('DOMContentLoaded', function() {
+    getTableData();
+    getUser(); // Llamar a la función para obtener el usuario
     const botonesVer = document.querySelectorAll('.btn-view');
     botonesVer.forEach(boton => {
         boton.addEventListener('click', function() {
@@ -469,6 +497,42 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+let clearDataTableClientes = () => {
+    let rowTable = document.querySelectorAll("#table-clientes > tbody > tr");
+    rowTable.forEach((row) => {
+        row.remove();
+    });
+};
+
+let searchClientTable = () => {
+    let clients = [];
+    let clientsSave = JSON.parse(localStorage.getItem("datosClientes"));
+    if (clientsSave != null) {
+        clients = clientsSave;
+    }
+
+    let textSearch = document.querySelector("#search-input").value.toLowerCase();
+    clearDataTableClientes();
+    let i = 0;
+    for (let client of clients) {
+        if (client.nombre.toLowerCase().indexOf(textSearch) != -1) {
+            let row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${i++}</td>
+                <td>${client.nombre}</td>
+                <td>${client.apellido}</td>
+                <td>${client.email}</td>
+                <td>${client.celular}</td>
+                <td>${client.direccion}</td>
+                <td>${client.descripcion}</td>
+            `;
+            document.querySelector("#table-clientes > tbody").appendChild(row);
+        }
+    }
+};
+
+document.querySelector("#search-input").addEventListener("keyup", searchClientTable);
 </script>
 </body>
 
