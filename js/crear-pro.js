@@ -8,7 +8,7 @@ let stockInput = d.querySelector('#stock-pro');
 let descripcionInput = d.querySelector('#des-pro');
 let imagen = d.querySelector('#imagen-pro');
 let btnCreate = d.querySelector('.btn-create');
-let productUpdate;
+let btnEdit = d.querySelector(".btn-update");
 
 //evento al boton del formulario
 btnCreate.addEventListener('click', () =>{
@@ -85,26 +85,24 @@ let updateDataProduct = ()=>{
     stockInput.value = productUpdate.stock;
     descripcionInput.value = productUpdate.descripcion;
     imagen.src = productUpdate.imagen;
-    let product;
     //alternar el boton de crear y editar
     let btnEdit = d.querySelector(".btn-update");
     btnCreate.classList.toggle("d-none");
     btnEdit.classList.toggle("d-none");
     //agregar evento al boton editar
     btnEdit.addEventListener("click",()=>{
-        product = {
+        const product = {
             id: productUpdate.id,
             nombre: nameInput.value,
             descripcion: descripcionInput.value,
             precio: precioInput.value,
             stock: stockInput.value,
             imagen: imagen.src
-        }
-        //borrar info de localStorage
+        };
+        // Solo eliminar productEdit, no guardar nada nuevo en localStorage
         localStorage.removeItem("productEdit");
         //pasar los datos del producto a la funcion
         sendUpdateProduct(product);
-
     });
 
 };
